@@ -1,13 +1,20 @@
-FROM python:3.12-slim
+FROM python:3.13-slim
 
-WORKDIR /app
+COPY requirements.txt student_age.py /
 
-COPY requirements.txt .
-
-RUN pip install --no-cache-dir -r requirements.txt
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3-dev \
+    libsasl2-dev \
+    libldap2-dev \
+    libssl-dev \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+RUN pip3 install --no-cache-dir -r /requirements.txt
 
 COPY . .
 
+VOLUME ["/data"]
+
 EXPOSE 5000
 
-CMD [ "python3", "./student_api.py" ]
+CMD [ "python", "./student_age.py" ]
